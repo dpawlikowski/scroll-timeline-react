@@ -1,0 +1,60 @@
+name: Feature Request
+description: Suggest a new feature or enhancement for scroll-timeline-react
+title: "[Feature]: "
+labels: ["enhancement"]
+
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for suggesting a feature! Please describe your idea as clearly as possible.
+
+  - type: textarea
+    id: feature-description
+    attributes:
+      label: Feature Description
+      description: A clear and concise description of the feature you'd like to see added.
+      placeholder: "I'd like a `useParallax` hook that wraps useScrollTimeline with pre-configured parallax depth options..."
+    validations:
+      required: true
+
+  - type: textarea
+    id: use-case
+    attributes:
+      label: Use Case / Motivation
+      description: Why do you need this feature? What problem does it solve? Describe the real-world scenario.
+      placeholder: |
+        Currently, implementing parallax requires combining useScrollTimeline with custom CSS keyframes
+        every time. A dedicated hook would reduce boilerplate and make parallax a one-liner.
+    validations:
+      required: true
+
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternative Solutions Considered
+      description: Have you explored any workarounds or alternative approaches? Why aren't they sufficient?
+      placeholder: |
+        I tried using useScrollTimeline with a custom CSS keyframe, but it requires
+        duplicating the same animation name and keyframe structure in every component.
+        A hook-level abstraction would be cleaner.
+    validations:
+      required: false
+
+  - type: textarea
+    id: proposed-api
+    attributes:
+      label: Proposed API (optional)
+      description: If you have an idea of what the API should look like, share it here.
+      placeholder: |
+        const { ref, style } = useParallax({ depth: 0.3, axis: 'block' });
+    validations:
+      required: false
+
+  - type: checkboxes
+    id: contribution
+    attributes:
+      label: Would you like to contribute this feature?
+      options:
+        - label: "Yes, I'd like to open a PR for this feature."
+          required: false

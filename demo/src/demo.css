@@ -1,0 +1,276 @@
+/* Reset & Base Styles */
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  padding: 0;
+  background-color: #030712;
+  color: #f3f4f6;
+  font-family: 'Outfit', sans-serif;
+  overflow-y: scroll;
+}
+
+/* Animations declarations */
+
+/* 1. Progress Bar grow */
+@keyframes grow-progress {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+
+/* 2. Apple Zoom sequence */
+@keyframes apple-zoom {
+  0%, 20% {
+    transform: scale(1) translateZ(0);
+    filter: blur(0px);
+    opacity: 1;
+  }
+  75%, 100% {
+    transform: scale(38) translateZ(0);
+    filter: blur(8px);
+    opacity: 0;
+  }
+}
+
+@keyframes grid-fade-in {
+  0%, 55% {
+    opacity: 0;
+    transform: scale(0.7) translateY(120px);
+  }
+  90%, 100% {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+/* 3. Orbit Gallery 3D movements */
+@keyframes orbit-1 {
+  from { transform: rotate(0deg) translateX(150px) rotate(0deg) scale(0.8); opacity: 0.3; }
+  50% { opacity: 1; }
+  to { transform: rotate(360deg) translateX(150px) rotate(-360deg) scale(1.2); opacity: 0.3; }
+}
+
+@keyframes orbit-2 {
+  from { transform: rotate(120deg) translateX(180px) rotate(-120deg) scale(1.2); opacity: 0.4; }
+  50% { opacity: 1; }
+  to { transform: rotate(480deg) translateX(180px) rotate(-480deg) scale(0.7); opacity: 0.4; }
+}
+
+@keyframes orbit-3 {
+  from { transform: rotate(240deg) translateX(160px) rotate(-240deg) scale(0.6); opacity: 0.3; }
+  50% { opacity: 1; }
+  to { transform: rotate(600deg) translateX(160px) rotate(-600deg) scale(1.1); opacity: 0.3; }
+}
+
+/* 4. Split Curtain */
+@keyframes curtain-up {
+  from { transform: translateY(0); }
+  to { transform: translateY(-100%); }
+}
+
+@keyframes curtain-down {
+  from { transform: translateY(0); }
+  to { transform: translateY(100%); }
+}
+
+@keyframes content-grow {
+  from { transform: scale(0.8); opacity: 0; }
+  to { transform: scale(1); opacity: 1; }
+}
+
+/* 5. SVG Path Drawing */
+@keyframes draw-path {
+  from { stroke-dashoffset: 1000; }
+  to { stroke-dashoffset: 0; }
+}
+
+@keyframes draw-chart-line {
+  from { stroke-dashoffset: 600; }
+  to { stroke-dashoffset: 0; }
+}
+
+/* 6. Typography sequential reveal */
+@keyframes text-shine {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
+/* 7. 3D Card entry */
+@keyframes reveal-card {
+  from {
+    opacity: 0;
+    transform: perspective(1000px) rotateX(25deg) rotateY(-12deg) translateY(80px) scale(0.9);
+    filter: blur(10px);
+  }
+  to {
+    opacity: 1;
+    transform: perspective(1000px) rotateX(0deg) rotateY(0deg) translateY(0) scale(1);
+    filter: blur(0);
+  }
+}
+
+/* Binding classes for animations (native timeline bindings) */
+.anim-progress-bar {
+  animation-name: grow-progress;
+  animation-duration: auto;
+  animation-timing-function: linear;
+  animation-fill-mode: both;
+}
+
+.anim-apple-zoom {
+  animation-name: apple-zoom;
+  animation-duration: auto;
+  animation-timing-function: cubic-bezier(0.12, 0, 0.39, 0);
+  animation-fill-mode: both;
+}
+
+.anim-grid-fade {
+  animation-name: grid-fade-in;
+  animation-duration: auto;
+  animation-timing-function: ease-out;
+  animation-fill-mode: both;
+}
+
+.anim-orbit-1 {
+  animation-name: orbit-1;
+  animation-duration: auto;
+  animation-timing-function: linear;
+  animation-fill-mode: both;
+}
+
+.anim-orbit-2 {
+  animation-name: orbit-2;
+  animation-duration: auto;
+  animation-timing-function: linear;
+  animation-fill-mode: both;
+}
+
+.anim-orbit-3 {
+  animation-name: orbit-3;
+  animation-duration: auto;
+  animation-timing-function: linear;
+  animation-fill-mode: both;
+}
+
+.anim-curtain-up {
+  animation-name: curtain-up;
+  animation-duration: auto;
+  animation-timing-function: ease-in-out;
+  animation-fill-mode: both;
+}
+
+.anim-curtain-down {
+  animation-name: curtain-down;
+  animation-duration: auto;
+  animation-timing-function: ease-in-out;
+  animation-fill-mode: both;
+}
+
+.anim-content-grow {
+  animation-name: content-grow;
+  animation-duration: auto;
+  animation-timing-function: ease-out;
+  animation-fill-mode: both;
+}
+
+.anim-draw-path {
+  animation-name: draw-path;
+  animation-duration: auto;
+  animation-timing-function: linear;
+  animation-fill-mode: both;
+}
+
+.anim-draw-chart {
+  animation-name: draw-chart-line;
+  animation-duration: auto;
+  animation-timing-function: linear;
+  animation-fill-mode: both;
+}
+
+.anim-reveal-card {
+  animation-name: reveal-card;
+  animation-duration: auto;
+  animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+  animation-fill-mode: both;
+}
+
+/* UI Helper utilities */
+.gradient-text {
+  background: linear-gradient(135deg, #6366f1 0%, #a855f7 35%, #ec4899 70%, #3b82f6 100%);
+  background-size: 300% 300%;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation: text-shine 8s ease infinite;
+}
+
+.glass-panel {
+  background: rgba(17, 24, 39, 0.65);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 20px;
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.45);
+}
+
+.glow-btn {
+  position: relative;
+  overflow: hidden;
+  transition: all 0.3s cubic-bezier(0.25, 1, 0.5, 1);
+  z-index: 1;
+}
+.glow-btn::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(90deg, #6366f1, #a855f7, #ec4899);
+  opacity: 0.15;
+  transition: all 0.3s ease;
+  z-index: -1;
+}
+.glow-btn:hover::before {
+  opacity: 0.35;
+}
+.glow-btn:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 0 25px rgba(168, 85, 247, 0.45);
+  border-color: rgba(168, 85, 247, 0.6);
+}
+
+@keyframes blob-liquid {
+  0% {
+    d: path("M50,5 C25,5 5,25 5,50 C5,75 25,95 50,95 C75,95 95,75 95,50 C95,25 75,5 50,5 Z");
+  }
+  50% {
+    d: path("M50,5 C10,15 5,40 5,60 C5,80 30,95 50,95 C70,95 95,80 95,50 C95,20 90,5 50,5 Z");
+  }
+  100% {
+    d: path("M50,15 C20,15 15,35 15,50 C15,65 20,85 50,85 C80,85 85,65 85,50 C85,35 80,15 50,15 Z");
+  }
+}
+
+.anim-blob-liquid {
+  animation-name: blob-liquid;
+  animation-duration: auto;
+  animation-timing-function: ease-in-out;
+  animation-fill-mode: both;
+}
+
+@keyframes horizontal-slide {
+  from { transform: translateX(0); }
+  to { transform: translateX(-66.666%); }
+}
+
+.anim-horizontal-scroll {
+  animation-name: horizontal-slide;
+  animation-duration: auto;
+  animation-timing-function: linear;
+  animation-fill-mode: both;
+}
+
+

@@ -1,0 +1,89 @@
+name: Bug Report
+description: Report a bug or unexpected behavior in scroll-timeline-react
+title: "[Bug]: "
+labels: ["bug", "triage"]
+
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for taking the time to report a bug! Please fill out the form below as completely as possible.
+
+  - type: textarea
+    id: bug-description
+    attributes:
+      label: Bug Description
+      description: A clear and concise description of the bug. What is happening vs. what you expected?
+      placeholder: "When I use useViewTimeline with inset: '20%', the animation starts too early..."
+    validations:
+      required: true
+
+  - type: textarea
+    id: steps-to-reproduce
+    attributes:
+      label: Steps to Reproduce
+      description: Step-by-step instructions to reproduce the bug.
+      placeholder: |
+        1. Install scroll-timeline-react@1.0.0
+        2. Create a component with `useViewTimeline({ inset: '20%' })`
+        3. Apply the returned `style` to a div
+        4. Scroll to the element
+        5. See that the animation fires at the wrong scroll position
+    validations:
+      required: false
+
+  - type: textarea
+    id: expected-behavior
+    attributes:
+      label: Expected Behavior
+      description: What did you expect to happen?
+      placeholder: "The animation should start when the element is 20% into the viewport."
+    validations:
+      required: false
+
+  - type: dropdown
+    id: browser
+    attributes:
+      label: Browser
+      description: Which browser(s) are you seeing the issue in?
+      multiple: true
+      options:
+        - Chrome
+        - Edge
+        - Firefox
+        - Safari
+    validations:
+      required: true
+
+  - type: dropdown
+    id: operating-system
+    attributes:
+      label: Operating System
+      description: What operating system are you using?
+      multiple: false
+      options:
+        - Windows
+        - macOS
+        - Linux
+        - iOS
+        - Android
+    validations:
+      required: true
+
+  - type: input
+    id: codesandbox
+    attributes:
+      label: CodeSandbox / StackBlitz Link
+      description: A minimal reproduction helps us fix the bug much faster. Optional but highly encouraged.
+      placeholder: "https://codesandbox.io/s/..."
+    validations:
+      required: false
+
+  - type: textarea
+    id: additional-context
+    attributes:
+      label: Additional Context
+      description: Any other information that might be relevant (library version, React version, console errors, screenshots, etc.)
+      placeholder: "scroll-timeline-react@1.0.0, React 18.3, error in console: ..."
+    validations:
+      required: false
