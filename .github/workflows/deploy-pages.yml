@@ -39,7 +39,12 @@ jobs:
         run: npm run build:demo
         
       - name: Setup Pages
-        uses: actions/configure-pages@v4
+        # enablement lets the workflow turn on GitHub Pages (Actions source)
+        # via API on first run, instead of failing when Pages was never
+        # enabled in the repo's settings.
+        uses: actions/configure-pages@v5
+        with:
+          enablement: true
         
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
