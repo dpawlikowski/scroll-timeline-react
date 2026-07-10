@@ -9,6 +9,14 @@
     /* Bundler mode */
     "moduleResolution": "bundler",
     "allowImportingTsExtensions": true,
+    /* Resolve the demo's self-imports of the package name to source, mirroring
+       the vite/vitest aliases. Without this, tsc only finds the package via the
+       built dist/ (Node self-referencing through exports), so type-checking
+       breaks in CI where linting runs before the build. */
+    "baseUrl": ".",
+    "paths": {
+      "scroll-timeline-react": ["./src/index.ts"]
+    },
     "resolveJsonModule": true,
     "isolatedModules": true,
     "noEmit": true,
