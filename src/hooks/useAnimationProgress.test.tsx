@@ -1,5 +1,5 @@
-import React, { useRef } from 'react';
-import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
+import { useRef } from 'react';
+import { describe, it, expect, afterEach, vi } from 'vitest';
 import { renderHook, act } from '@testing-library/react';
 import { useAnimationProgress } from '../hooks/useAnimationProgress';
 
@@ -106,7 +106,6 @@ describe('useAnimationProgress', () => {
     const el = document.createElement('div');
     document.body.appendChild(el);
 
-    let callCount = 0;
     // First call: progress = 0.5000
     // Second call: progress = 0.5000 + tiny delta < 0.0001
     const progresses = [0.5, 0.50005]; // delta = 0.00005 < 0.0001
@@ -138,8 +137,9 @@ describe('useAnimationProgress', () => {
       await new Promise((r) => setTimeout(r, 0));
     });
 
-    // renders should not have increased dramatically; the hook should suppress sub-threshold updates
-    // We verify the hook returned a stable number (no extra state updates for tiny deltas)
+    // The sub-threshold second update must be suppressed by the delta guard, so
+    // at most one additional render can occur across the two scroll events.
+    expect(renders.length - rendersBefore).toBeLessThanOrEqual(1);
     expect(typeof result.current).toBe('number');
   });
 

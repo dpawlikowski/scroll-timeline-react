@@ -1,6 +1,7 @@
-import React, { HTMLAttributes, useMemo, useInsertionEffect } from 'react';
+import React, { HTMLAttributes, useInsertionEffect } from 'react';
 import { useViewTimeline } from '../hooks/useViewTimeline';
 import { StyleInjector } from '../utils/styleInjector';
+import { DebugMarkers } from './DebugMarkers';
 
 export interface ParallaxProps extends HTMLAttributes<HTMLDivElement> {
   /** 
@@ -21,6 +22,12 @@ export interface ParallaxProps extends HTMLAttributes<HTMLDivElement> {
    * @default 'linear'
    */
   easing?: string;
+  
+  /**
+   * Visual debug mode. Renders neon markers on the screen showing where the `inset` boundaries are.
+   * @default false
+   */
+  debug?: boolean;
 }
 
 /**
@@ -29,7 +36,7 @@ export interface ParallaxProps extends HTMLAttributes<HTMLDivElement> {
  * Uses native CSS Scroll-Driven Animations on the compositor thread for 60fps performance.
  */
 export const Parallax = React.forwardRef<HTMLDivElement, ParallaxProps>(
-  ({ children, speed = 0.5, axis = 'block', zIndex, easing = 'linear', style, ...props }, forwardedRef) => {
+  ({ children, speed = 0.5, axis = 'block', zIndex, easing = 'linear', debug = false, style, ...props }, forwardedRef) => {
     // Parallax using ViewTimeline is incredibly performant because it naturally bounds 
     // the animation to the element's intersection with the viewport.
     const { ref: viewRef, style: viewStyle } = useViewTimeline({ axis, inset: 'none' });
@@ -70,6 +77,7 @@ export const Parallax = React.forwardRef<HTMLDivElement, ParallaxProps>(
         {...props}
       >
         {children}
+        {debug && <DebugMarkers inset="none" label={`Parallax`} color="#00ffcc" />}
       </div>
     );
   }

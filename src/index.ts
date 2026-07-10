@@ -32,8 +32,43 @@ export type { ParallaxProps } from './components/Parallax';
 export { Reveal } from './components/Reveal';
 export type { RevealProps } from './components/Reveal';
 
+export { MouseParallax } from './components/MouseParallax';
+export type { MouseParallaxProps } from './components/MouseParallax';
+
+export { ScrollParticles } from './components/ScrollParticles';
+export type { ScrollParticlesProps } from './components/ScrollParticles';
+
+export { ScrollProgressBar } from './components/ScrollProgressBar';
+export type { ScrollProgressBarProps } from './components/ScrollProgressBar';
+
 export { ScrollTimelineProvider, useScrollTimelineConfig } from './components/ScrollTimelineProvider';
 export type { ScrollTimelineConfig, ScrollTimelineProviderProps } from './components/ScrollTimelineProvider';
+
+export { useAdaptiveTimeline } from './hooks/useAdaptiveTimeline';
+export type { AdaptiveConfig } from './hooks/useAdaptiveTimeline';
+
+export { ScrollTimelineDevTools } from './components/ScrollTimelineDevTools';
+
+export { Sequence } from './components/Sequence';
+export type { SequenceItem, SequenceProps } from './components/Sequence';
+
+export { DiscreteReveal } from './components/DiscreteReveal';
+export type { DiscreteRevealProps } from './components/DiscreteReveal';
+
+export { useScrollEvent } from './hooks/useScrollEvent';
+export type { ScrollEventConfig } from './hooks/useScrollEvent';
+
+export { useScrollCSSVar } from './hooks/useScrollCSSVar';
+export type { ScrollCSSVarOptions } from './hooks/useScrollCSSVar';
+
+export { ImageSequence } from './components/ImageSequence';
+export type { ImageSequenceProps } from './components/ImageSequence';
+
+export { StickyHorizontalScroll } from './components/StickyHorizontalScroll';
+export type { StickyHorizontalScrollProps } from './components/StickyHorizontalScroll';
+
+export { SmartHeader } from './components/SmartHeader';
+export type { SmartHeaderProps } from './components/SmartHeader';
 
 export {
   isBrowser,

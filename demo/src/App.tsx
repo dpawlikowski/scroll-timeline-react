@@ -13,7 +13,9 @@ import ScrollReveal from './components/ScrollReveal';
 import SpaceGame from './components/SpaceGame';
 import ParticleVortex from './components/ParticleVortex';
 import FpsMonitor from './components/FpsMonitor';
-import { supportsScrollTimeline } from 'scroll-timeline-react';
+import AdaptiveCompositionDemo from './components/AdaptiveCompositionDemo';
+import BusinessPlayground from './components/BusinessPlayground';
+import { supportsScrollTimeline, ScrollTimelineDevTools } from 'scroll-timeline-react';
 
 export const App: React.FC = () => {
   const [forceFallback, setForceFallback] = useState(false);
@@ -151,10 +153,16 @@ export const App: React.FC = () => {
         {/* Section 11: Retro space minigame */}
         <SpaceGame />
 
-        {/* Section 12: The Ultimate GPU Stress Test */}
+        {/* Section 12: Business Playground (Interactive) */}
+        <BusinessPlayground />
+
+        {/* Section 13: Adaptive Composition & Events */}
+        <AdaptiveCompositionDemo />
+
+        {/* Section 13: The Ultimate GPU Stress Test */}
         <ParticleVortex />
 
-        {/* Section 13: Extra spacer & Benchmark Report */}
+        {/* Section 14: Extra spacer & Benchmark Report */}
         <section
           style={{
             minHeight: '100vh',
@@ -268,6 +276,9 @@ export const App: React.FC = () => {
           scroll-timeline-react — Wybitny UX/UI & Frontend Engineering. MIT License 2026.
         </p>
       </footer>
+      
+      {/* ScrollTimeline DevTools Overlay */}
+      <ScrollTimelineDevTools />
     </div>
   );
 };

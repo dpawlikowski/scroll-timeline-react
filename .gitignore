@@ -6,3 +6,7 @@ dist-demo/
 .env
 .env.local
 coverage/
+
+# Playwright test-run output (reports & per-test artifacts) — not source.
+tests/results/
+tests/playwright-report/

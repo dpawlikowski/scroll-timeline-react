@@ -1,53 +1,5 @@
-import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
+import { describe, it, expect, afterEach, vi } from 'vitest';
 import { getScrollParent, getScrollProgress, parseInset, getViewProgress } from '../utils/scroll';
-
-// ─── Helpers ────────────────────────────────────────────────────────────────
-
-/**
- * Create a real HTMLElement and configure computed styles + scroll geometry
- * without needing a browser layout engine.
- */
-function makeEl(
-  opts: {
-    overflowY?: string;
-    overflowX?: string;
-    scrollHeight?: number;
-    clientHeight?: number;
-    scrollWidth?: number;
-    clientWidth?: number;
-    scrollTop?: number;
-    scrollLeft?: number;
-    parent?: HTMLElement;
-  } = {}
-): HTMLElement {
-  const el = document.createElement('div');
-  document.body.appendChild(opts.parent ?? el);
-
-  // Override computed style
-  vi.spyOn(window, 'getComputedStyle').mockImplementation((node) => {
-    if (node === el) {
-      return {
-        overflowY: opts.overflowY ?? 'visible',
-        overflowX: opts.overflowX ?? 'visible',
-      } as CSSStyleDeclaration;
-    }
-    // For all other nodes fall through to the real implementation
-    return {
-      overflowY: 'visible',
-      overflowX: 'visible',
-    } as CSSStyleDeclaration;
-  });
-
-  // Override read-only scroll geometry via Object.defineProperty
-  Object.defineProperty(el, 'scrollHeight', { value: opts.scrollHeight ?? 100, configurable: true });
-  Object.defineProperty(el, 'clientHeight', { value: opts.clientHeight ?? 100, configurable: true });
-  Object.defineProperty(el, 'scrollWidth', { value: opts.scrollWidth ?? 100, configurable: true });
-  Object.defineProperty(el, 'clientWidth', { value: opts.clientWidth ?? 100, configurable: true });
-  Object.defineProperty(el, 'scrollTop', { value: opts.scrollTop ?? 0, configurable: true });
-  Object.defineProperty(el, 'scrollLeft', { value: opts.scrollLeft ?? 0, configurable: true });
-
-  return el;
-}
 
 // ─── getScrollParent ────────────────────────────────────────────────────────
 

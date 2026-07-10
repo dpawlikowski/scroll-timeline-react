@@ -1,18 +1,6 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import * as supportModule from '../utils/support';
 
-// ─── Helpers ────────────────────────────────────────────────────────────────
-
-/** Re-import fresh module with a clean module registry so isBrowser can be re-evaluated */
-const setWindowDefined = (defined: boolean) => {
-  if (defined) {
-    // window is defined by jsdom by default – nothing to do
-  } else {
-    // Temporarily hide window so isBrowser evaluates to false
-    vi.stubGlobal('window', undefined);
-  }
-};
-
 // ─── isBrowser ───────────────────────────────────────────────────────────────
 
 describe('isBrowser', () => {

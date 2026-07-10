@@ -1,5 +1,11 @@
 import React, { useRef } from 'react';
 import { useViewTimeline, useAnimationProgress } from 'scroll-timeline-react';
+import {
+  RADIAL_GAUGE_RADIUS,
+  RADIAL_GAUGE_CIRCUMFERENCE,
+  CHART_PATH_LENGTH,
+  strokeDashoffsetForProgress,
+} from '../lib/svgProgress';
 
 export const DashboardStats: React.FC = () => {
   const containerRef = useRef<HTMLDivElement>(null);
@@ -11,10 +17,10 @@ export const DashboardStats: React.FC = () => {
   const progress = useAnimationProgress(containerRef);
   const percentage = Math.round(progress * 100);
 
-  // SVG Radial Progress circumference calculation:
-  // r = 45 -> circumference = 2 * PI * r = ~282.7
-  // We offset it from 283 (empty) to 0 (full) based on scroll progress.
-  const strokeDashoffset = 283 - (progress * 283);
+  // Radial gauge and line chart both draw on by sweeping their dash offset
+  // from the full path length (empty) down to 0 (full) as the user scrolls.
+  const radialDashoffset = strokeDashoffsetForProgress(RADIAL_GAUGE_CIRCUMFERENCE, progress);
+  const chartDashoffset = strokeDashoffsetForProgress(CHART_PATH_LENGTH, progress);
 
   return (
     <div
@@ -64,7 +70,7 @@ export const DashboardStats: React.FC = () => {
                 <circle
                   cx="50"
                   cy="50"
-                  r="45"
+                  r={RADIAL_GAUGE_RADIUS}
                   fill="none"
                   stroke="#1e293b"
                   strokeWidth="8"
@@ -73,12 +79,12 @@ export const DashboardStats: React.FC = () => {
                 <circle
                   cx="50"
                   cy="50"
-                  r="45"
+                  r={RADIAL_GAUGE_RADIUS}
                   fill="none"
                   stroke="url(#purpleGradient)"
                   strokeWidth="8"
-                  strokeDasharray="283"
-                  strokeDashoffset={strokeDashoffset}
+                  strokeDasharray={RADIAL_GAUGE_CIRCUMFERENCE}
+                  strokeDashoffset={radialDashoffset}
                   strokeLinecap="round"
                   style={{
                     transition: 'stroke-dashoffset 0.05s ease-out',
@@ -158,8 +164,8 @@ export const DashboardStats: React.FC = () => {
                   fill="none"
                   stroke="#ec4899"
                   strokeWidth="3"
-                  strokeDasharray="600"
-                  strokeDashoffset={600 - (progress * 600)}
+                  strokeDasharray={CHART_PATH_LENGTH}
+                  strokeDashoffset={chartDashoffset}
                   style={{
                     willChange: 'stroke-dashoffset',
                     ...targetStyle,

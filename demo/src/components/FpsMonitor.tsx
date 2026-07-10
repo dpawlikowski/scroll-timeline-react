@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
+import { FPS_UPDATE_INTERVAL_MS, computeFps, fpsColor } from '../lib/performance';
 
 export const FpsMonitor: React.FC = () => {
   const [fps, setFps] = useState(0);
@@ -10,14 +11,13 @@ export const FpsMonitor: React.FC = () => {
     const loop = (time: number) => {
       framesCountRef.current++;
       const delta = time - lastTimeRef.current;
-      
-      // Update FPS every 500ms
-      if (delta >= 500) {
-        setFps(Math.round((framesCountRef.current * 1000) / delta));
+
+      if (delta >= FPS_UPDATE_INTERVAL_MS) {
+        setFps(computeFps(framesCountRef.current, delta));
         framesCountRef.current = 0;
         lastTimeRef.current = time;
       }
-      
+
       frameRef.current = requestAnimationFrame(loop);
     };
 
@@ -52,7 +52,7 @@ export const FpsMonitor: React.FC = () => {
             style={{
               fontSize: '24px',
               fontWeight: 800,
-              color: fps >= 55 ? '#10b981' : fps >= 30 ? '#f59e0b' : '#ef4444',
+              color: fpsColor(fps),
             }}
           >
             {fps}
@@ -67,8 +67,8 @@ export const FpsMonitor: React.FC = () => {
           width: '8px',
           height: '8px',
           borderRadius: '50%',
-          backgroundColor: fps >= 55 ? '#10b981' : fps >= 30 ? '#f59e0b' : '#ef4444',
-          boxShadow: `0 0 10px ${fps >= 55 ? '#10b981' : fps >= 30 ? '#f59e0b' : '#ef4444'}`,
+          backgroundColor: fpsColor(fps),
+          boxShadow: `0 0 10px ${fpsColor(fps)}`,
           animation: 'pulse 1s infinite alternate',
         }}
       />

@@ -23,6 +23,22 @@ class ScrollEngineSingleton {
     return this.instance;
   }
 
+  // Used by DevTools to monitor active elements
+  public getActiveElements(): HTMLElement[] {
+    const elements: HTMLElement[] = [];
+    for (const key of this.scrollSubscribers.keys()) {
+      if (key !== window) {
+        elements.push(key as HTMLElement);
+      }
+    }
+    return elements;
+  }
+
+  public getMeta(_el: HTMLElement): { name: string } | undefined {
+    // Basic mock for now, can be expanded to track animation names
+    return { name: `[tracked-element]` };
+  }
+
   // ─── SCROLL MANAGEMENT ────────────────────────────────────────────────────────
   
   public subscribeScroll(container: HTMLElement | Window, callback: ObserverCallback): () => void {

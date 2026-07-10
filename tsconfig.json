@@ -13,6 +13,8 @@
     "isolatedModules": true,
     "noEmit": true,
     "jsx": "react-jsx",
+    /* Ambient globals: Vitest test APIs (globals: true) and Node for config files. */
+    "types": ["vitest/globals", "node"],
 
     /* Linting */
     "strict": true,

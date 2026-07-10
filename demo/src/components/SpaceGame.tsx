@@ -33,7 +33,6 @@ export const SpaceGame: React.FC = () => {
 
   // Ship dimension constraints
   const shipWidth = 8; // percent of width
-  const shipHeight = 10; // percent of height
 
   const startGame = () => {
     setGameState('playing');

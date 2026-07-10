@@ -3,6 +3,7 @@ import { useViewTimeline } from '../hooks/useViewTimeline';
 import { StyleInjector } from '../utils/styleInjector';
 import { hashString } from '../utils/hash';
 import { getCustomPresetKeyframes } from '../utils/presets';
+import { DebugMarkers } from './DebugMarkers';
 
 export interface RevealProps extends HTMLAttributes<HTMLDivElement> {
   /** 
@@ -44,6 +45,13 @@ export interface RevealProps extends HTMLAttributes<HTMLDivElement> {
    * @default 'linear'
    */
   easing?: string;
+  
+  /**
+   * Visual debug mode. Renders neon markers on the screen showing where the `inset` boundaries are.
+   * Invaluable for fine-tuning scroll triggers.
+   * @default false
+   */
+  debug?: boolean;
 }
 
 /**
@@ -51,7 +59,7 @@ export interface RevealProps extends HTMLAttributes<HTMLDivElement> {
  * Utilizes native CSS ViewTimelines for optimal compositor-thread performance.
  */
 export const Reveal = React.forwardRef<HTMLDivElement, RevealProps>(
-  ({ children, preset = 'fade-up', keyframes, inset = '10% 20%', easing = 'linear', style, ...props }, forwardedRef) => {
+  ({ children, preset = 'fade-up', keyframes, inset = '10% 20%', easing = 'linear', debug = false, style, ...props }, forwardedRef) => {
     const { ref: viewRef, style: viewStyle } = useViewTimeline({ inset });
 
     const setRefs = (node: HTMLDivElement | null) => {
@@ -73,78 +81,13 @@ export const Reveal = React.forwardRef<HTMLDivElement, RevealProps>(
       : `reveal-preset-${activePreset}`;
 
     useInsertionEffect(() => {
-      let cssFrames = keyframes || getCustomPresetKeyframes(activePreset) || '';
-      
-      if (activePreset === 'fade-up') {
-        cssFrames = `
-          0% { opacity: 0; transform: translate3d(0, 40px, 0); }
-          100% { opacity: 1; transform: translate3d(0, 0, 0); }
-        `;
-      } else if (activePreset === 'scale-in') {
-        cssFrames = `
-          0% { opacity: 0; transform: scale(0.9); }
-          100% { opacity: 1; transform: scale(1); }
-        `;
-      } else if (activePreset === 'blur-reveal') {
-        cssFrames = `
-          0% { opacity: 0; filter: blur(10px); }
-          100% { opacity: 1; filter: blur(0px); }
-        `;
-      } else if (activePreset === 'slide-right') {
-        cssFrames = `
-          0% { opacity: 0; transform: translate3d(-40px, 0, 0); }
-          100% { opacity: 1; transform: translate3d(0, 0, 0); }
-        `;
-      } else if (activePreset === 'slide-left') {
-        cssFrames = `
-          0% { opacity: 0; transform: translate3d(40px, 0, 0); }
-          100% { opacity: 1; transform: translate3d(0, 0, 0); }
-        `;
-      } else if (activePreset === 'zoom-out') {
-        cssFrames = `
-          0% { opacity: 0; transform: scale(1.1); }
-          100% { opacity: 1; transform: scale(1); }
-        `;
-      } else if (activePreset === 'rotate-in') {
-        cssFrames = `
-          0% { opacity: 0; transform: rotate(-15deg); }
-          100% { opacity: 1; transform: rotate(0deg); }
-        `;
-      } else if (activePreset === 'flip-x') {
-        cssFrames = `
-          0% { opacity: 0; transform: perspective(400px) rotateX(90deg); }
-          100% { opacity: 1; transform: perspective(400px) rotateX(0deg); }
-        `;
-      } else if (activePreset === 'flip-y') {
-        cssFrames = `
-          0% { opacity: 0; transform: perspective(400px) rotateY(90deg); }
-          100% { opacity: 1; transform: perspective(400px) rotateY(0deg); }
-        `;
-      } else if (activePreset === 'bounce') {
-        cssFrames = `
-          0% { opacity: 0; transform: translateY(40px); }
-          50% { opacity: 1; transform: translateY(-10px); }
-          75% { transform: translateY(5px); }
-          100% { opacity: 1; transform: translateY(0); }
-        `;
-      } else if (activePreset === 'swing') {
-        cssFrames = `
-          0% { opacity: 0; transform: rotate(15deg); }
-          50% { opacity: 1; transform: rotate(-10deg); }
-          75% { transform: rotate(5deg); }
-          100% { opacity: 1; transform: rotate(0deg); }
-        `;
-      } else if (activePreset === 'pulse') {
-        cssFrames = `
-          0% { opacity: 0; transform: scale(0.9); }
-          50% { opacity: 1; transform: scale(1.05); }
-          100% { opacity: 1; transform: scale(1); }
-        `;
-      }
+      const cssFrames = keyframes || getCustomPresetKeyframes(activePreset) || '';
 
       // Inject globally (only once per animation name)
-      StyleInjector.injectKeyframes(animationName, cssFrames);
-    }, [animationName, activePreset, keyframes]);
+      if (cssFrames) {
+        StyleInjector.injectKeyframes(animationName, cssFrames);
+      }
+    }, [animationName, keyframes, activePreset]);
 
     return (
       <div
@@ -160,6 +103,7 @@ export const Reveal = React.forwardRef<HTMLDivElement, RevealProps>(
         {...props}
       >
         {children}
+        {debug && <DebugMarkers inset={inset} label={`Reveal (${activePreset})`} />}
       </div>
     );
   }

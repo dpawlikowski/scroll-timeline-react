@@ -2,7 +2,7 @@ import React, { useRef } from 'react';
 import { useViewTimeline, useAnimationProgress } from 'scroll-timeline-react';
 
 export const OrbitGallery: React.FC = () => {
-  const containerRef = useRef<HTMLDivElement>(node => {});
+  const containerRef = useRef<HTMLDivElement>(null);
 
   // Bind the scroll progress of this section container using named timelines
   const { ref: viewRef, subjectStyle, targetStyle } = useViewTimeline({
