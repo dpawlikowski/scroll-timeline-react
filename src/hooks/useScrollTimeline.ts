@@ -3,6 +3,7 @@ import { supportsScrollTimeline } from '../utils/support';
 import { getScrollParent, getScrollProgress } from '../utils/scroll';
 import { scheduleRead, scheduleWrite } from '../utils/batcher';
 import { ScrollEngine } from '../utils/engine';
+import { getScrollTimelineConstructor } from '../utils/nativeTimeline';
 
 export interface ScrollTimelineOptions {
   axis?: 'block' | 'inline' | 'x' | 'y';
@@ -16,8 +17,7 @@ export interface ScrollTimelineResult {
   containerStyle: React.CSSProperties;
   targetStyle: React.CSSProperties;
   progress: number;
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  timeline: any | null;
+  timeline: AnimationTimeline | null;
 }
 
 export const useScrollTimeline = (options: ScrollTimelineOptions = {}): ScrollTimelineResult => {
@@ -27,7 +27,7 @@ export const useScrollTimeline = (options: ScrollTimelineOptions = {}): ScrollTi
   const [targetNode, setTargetNode] = useState<HTMLElement | null>(null);
   const [progress, setProgress] = useState(0);
   const lastProgressRef = useRef(0);
-  const [timeline, setTimeline] = useState<any>(null);
+  const [timeline, setTimeline] = useState<AnimationTimeline | null>(null);
 
   const uniqueTimelineName = useMemo(
     () => `--scroll-timeline-${Math.random().toString(36).substring(2, 9)}`,
@@ -50,13 +50,18 @@ export const useScrollTimeline = (options: ScrollTimelineOptions = {}): ScrollTi
     else if (containerNode) resolvedSource = containerNode;
 
     const scrollContainer = resolvedSource;
-    const nativeSource = resolvedSource === window ? document.documentElement : resolvedSource;
+    // `resolvedSource` is only ever `window` or an HTMLElement, so the non-window
+    // branch is necessarily an Element — the native ScrollTimeline scrolls the
+    // documentElement in place of the window.
+    const nativeSource: Element =
+      resolvedSource === window ? document.documentElement : (resolvedSource as HTMLElement);
 
     // Native Timeline Setup
-    if (hasNative && typeof (window as any).ScrollTimeline !== 'undefined') {
+    const ScrollTimelineCtor = getScrollTimelineConstructor();
+    if (hasNative && ScrollTimelineCtor) {
       try {
-        setTimeline(new (window as any).ScrollTimeline({ source: nativeSource, axis }));
-      } catch (e) {
+        setTimeline(new ScrollTimelineCtor({ source: nativeSource, axis }));
+      } catch {
         // Fallback silently if the native implementation fails (e.g. experimental flags)
       }
     }
@@ -85,6 +90,7 @@ export const useScrollTimeline = (options: ScrollTimelineOptions = {}): ScrollTi
 
     // Subscriptions to Global Engine
     const unsubs: (() => void)[] = [];
+    let rafId: number | undefined;
 
     // If native AND we don't track progress, we don't need any listeners!
     if (!hasNative || trackProgress) {
@@ -96,10 +102,11 @@ export const useScrollTimeline = (options: ScrollTimelineOptions = {}): ScrollTi
         unsubs.push(ScrollEngine.subscribeResize(targetNode, computeAndUpdateProgress));
       }
       
-      requestAnimationFrame(computeAndUpdateProgress);
+      rafId = requestAnimationFrame(computeAndUpdateProgress);
     }
 
     return () => {
+      if (rafId !== undefined) cancelAnimationFrame(rafId);
       unsubs.forEach(unsub => unsub());
     };
   }, [containerNode, targetNode, axis, source, trackProgress]);

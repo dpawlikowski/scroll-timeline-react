@@ -1,5 +1,6 @@
 import React, { useRef, useLayoutEffect, useState } from 'react';
 import { useScrollTimeline } from '../hooks/useScrollTimeline';
+import { hashString } from '../utils/hash';
 
 export interface StickyHorizontalScrollProps extends React.HTMLAttributes<HTMLDivElement> {
   /**
@@ -74,6 +75,10 @@ export const StickyHorizontalScroll = React.forwardRef<HTMLDivElement, StickyHor
       100% { transform: translateX(calc(-100% + 100vw)); }
     `;
 
+    // Stable, per-width keyframes name so two instances with different widths
+    // don't collide on a shared @keyframes rule.
+    const animationName = `hs-anim-${hashString(width)}`;
+
     return (
       <div 
         ref={setContainerRef}
@@ -95,7 +100,7 @@ export const StickyHorizontalScroll = React.forwardRef<HTMLDivElement, StickyHor
           {/* Inject dynamic keyframes for this specific instance */}
           <style dangerouslySetInnerHTML={{
             __html: `
-              @keyframes hs-anim-${Math.abs(width.hashCode ? width.hashCode() : 12345)} {
+              @keyframes ${animationName} {
                 ${animationKeyframes}
               }
             `
@@ -107,7 +112,7 @@ export const StickyHorizontalScroll = React.forwardRef<HTMLDivElement, StickyHor
               width,
               height: '100%',
               willChange: 'transform',
-              animationName: `hs-anim-${Math.abs(width.hashCode ? width.hashCode() : 12345)}`,
+              animationName,
               animationTimingFunction: easing,
               animationFillMode: 'both',
               ...targetStyle, // Injects animation-timeline natively
@@ -122,22 +127,3 @@ export const StickyHorizontalScroll = React.forwardRef<HTMLDivElement, StickyHor
 );
 
 StickyHorizontalScroll.displayName = 'StickyHorizontalScroll';
-
-// Polyfill hashcode for stable animation naming
-declare global {
-  interface String {
-    hashCode(): number;
-  }
-}
-if (!String.prototype.hashCode) {
-  String.prototype.hashCode = function() {
-    let hash = 0, i, chr;
-    if (this.length === 0) return hash;
-    for (i = 0; i < this.length; i++) {
-      chr   = this.charCodeAt(i);
-      hash  = ((hash << 5) - hash) + chr;
-      hash |= 0; // Convert to 32bit integer
-    }
-    return hash;
-  };
-}

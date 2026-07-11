@@ -48,10 +48,17 @@ export function useScrollEvent(progress: number, events: ScrollEventConfig[]): v
   const prevProgressRef = useRef(progress);
   const firedOnceRef = useRef<Set<number>>(new Set());
 
+  // Keep the latest events in a ref so the crossing-detection effect can depend
+  // solely on `progress`. Otherwise the common usage of passing an inline array
+  // literal (see the JSDoc example) would re-run the effect on every parent
+  // render, not just when progress actually changes.
+  const eventsRef = useRef(events);
+  eventsRef.current = events;
+
   useEffect(() => {
     const prev = prevProgressRef.current;
 
-    for (const event of events) {
+    for (const event of eventsRef.current) {
       const crossedForward = prev < event.at && progress >= event.at;
       const crossedBackward = prev >= event.at && progress < event.at;
 
@@ -67,5 +74,5 @@ export function useScrollEvent(progress: number, events: ScrollEventConfig[]): v
     }
 
     prevProgressRef.current = progress;
-  }, [progress, events]);
+  }, [progress]);
 }

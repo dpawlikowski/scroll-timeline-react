@@ -3,6 +3,7 @@ import { supportsViewTimeline } from '../utils/support';
 import { getScrollParent, getViewProgress } from '../utils/scroll';
 import { scheduleRead, scheduleWrite } from '../utils/batcher';
 import { ScrollEngine } from '../utils/engine';
+import { getViewTimelineConstructor } from '../utils/nativeTimeline';
 
 export interface ViewTimelineOptions {
   axis?: 'block' | 'inline' | 'x' | 'y';
@@ -16,8 +17,7 @@ export interface ViewTimelineResult {
   subjectStyle: React.CSSProperties;
   targetStyle: React.CSSProperties;
   progress: number;
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  timeline: any | null;
+  timeline: AnimationTimeline | null;
 }
 
 export const useViewTimeline = (options: ViewTimelineOptions = {}): ViewTimelineResult => {
@@ -26,7 +26,7 @@ export const useViewTimeline = (options: ViewTimelineOptions = {}): ViewTimeline
   const [subjectNode, setSubjectNode] = useState<HTMLElement | null>(null);
   const [progress, setProgress] = useState(0);
   const lastProgressRef = useRef(0);
-  const [timeline, setTimeline] = useState<any>(null);
+  const [timeline, setTimeline] = useState<AnimationTimeline | null>(null);
 
   const ref = useCallback((node: HTMLElement | null) => setSubjectNode(node), []);
 
@@ -42,10 +42,11 @@ export const useViewTimeline = (options: ViewTimelineOptions = {}): ViewTimeline
     const scrollParent = getScrollParent(subjectNode);
     const scrollContainer = scrollParent === window ? window : scrollParent;
 
-    if (hasNative && typeof (window as any).ViewTimeline !== 'undefined') {
+    const ViewTimelineCtor = getViewTimelineConstructor();
+    if (hasNative && ViewTimelineCtor) {
       try {
-        setTimeline(new (window as any).ViewTimeline({ subject: subjectNode, axis, inset }));
-      } catch (e) {
+        setTimeline(new ViewTimelineCtor({ subject: subjectNode, axis, inset }));
+      } catch {
         // Fallback silently if the native implementation fails
       }
     }
@@ -90,6 +91,7 @@ export const useViewTimeline = (options: ViewTimelineOptions = {}): ViewTimeline
     };
 
     const unsubs: (() => void)[] = [];
+    let rafId: number | undefined;
 
     if (!hasNative || trackProgress) {
       if (typeof IntersectionObserver !== 'undefined') {
@@ -113,10 +115,11 @@ export const useViewTimeline = (options: ViewTimelineOptions = {}): ViewTimeline
         unsubs.push(ScrollEngine.subscribeResize(subjectNode, computeAndUpdateProgress));
       }
 
-      requestAnimationFrame(computeAndUpdateProgress);
+      rafId = requestAnimationFrame(computeAndUpdateProgress);
     }
 
     return () => {
+      if (rafId !== undefined) cancelAnimationFrame(rafId);
       observer?.disconnect();
       detachScroll();
       unsubs.forEach(unsub => unsub());

@@ -350,8 +350,12 @@ export const ScrollParticles = React.forwardRef<HTMLDivElement, ScrollParticlesP
     canvasContainer.appendChild(canvas);
 
     const blob = new Blob([generateWorkerCode(speed)], { type: 'application/javascript' });
-    const worker = new Worker(URL.createObjectURL(blob));
-    
+    const workerUrl = URL.createObjectURL(blob);
+    const worker = new Worker(workerUrl);
+    // The worker loads its script at construction and keeps its own copy, so the
+    // blob URL can be released immediately — otherwise each mount leaks one entry.
+    URL.revokeObjectURL(workerUrl);
+
     let containerTop = 0;
     let containerHeight = 0;
 
